@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -37,7 +36,7 @@
       }
 
       .game-container {
-        max-width: 950px; 
+        max-width: 950px;
         width: 100%;
         margin: 0 auto;
         background-color: var(--container-bg-color);
@@ -94,10 +93,11 @@
       .loading-overlay {
         position: fixed; top: 0; left: 0; right: 0; bottom: 0;
         background-color: rgba(0, 0, 0, 0.8);
-        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        display: none; /* Скрываем по умолчанию */
+        flex-direction: column; justify-content: center; align-items: center;
         z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease;
       }
-      .loading-overlay.active { opacity: 1; visibility: visible; }
+      .loading-overlay.active { display: flex; opacity: 1; visibility: visible; }
       .loading-spinner {
         width: 60px; height: 60px; border: 6px solid rgba(255, 204, 0, 0.3);
         border-radius: 50%; border-top-color: #ffcc00;
@@ -124,8 +124,8 @@
 
       /* Game Styles */
       .game-settings { margin-bottom: 25px; display: flex; justify-content: center; align-items: center; gap: 20px; }
-      .custom-select-wrapper { 
-        position: relative; 
+      .custom-select-wrapper {
+        position: relative;
         width: 240px;
         transition: opacity 0.3s ease;
       }
@@ -171,7 +171,7 @@
       #chicken-char {
         position: absolute; width: 90px; height: 90px;
         z-index: 10; bottom: 110px;
-        left: 30px; 
+        left: 30px;
         transition: left 0.5s ease-in-out;
       }
       #path-container {
@@ -192,7 +192,7 @@
         color: white; border: 6px solid #444; transition: all 0.4s;
       }
       .path-step.passed { opacity: 0.6; }
-      .path-step.active .step-circle { 
+      .path-step.active .step-circle {
         background-color: #00cc66; transform: scale(1.1); box-shadow: 0 0 30px #00cc66;
       }
       
@@ -217,9 +217,8 @@
     </style>
 </head>
 <body>
-    <div class="loading-overlay" id="loading-overlay"> <div class="loading-spinner"></div> <div class.loading-text">Verificando tu ID...</div> </div>
-    <div class="modal-overlay" id="modal-overlay"> 
-        <div class="modal-content"> 
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content">
             <span class="close-modal" id="close-modal">&times;</span>
             <h3 class="modal-title">CÓMO USAR EL BOT</h3>
             <div class="modal-text">
@@ -239,22 +238,14 @@
                     Si pierdes, significa que estás haciendo algo mal. O si estás seguro de que estás haciendo todo correctamente, cambia de navegador o juega con una VPN.
                 </p>
             </div>
-        </div> 
+        </div>
     </div>
 
     <div class="game-container">
         <h1>BOT HACK de Chicken Road</h1>
         <button class="how-to-use-btn" id="how-to-use-btn">CÓMO JUGAR</button>
 
-        <div class="id-form" id="id-form">
-            <div>
-                <label for="user-id">Introduce tu ID de Cuenta</label>
-                <input type="text" id="user-id" placeholder="Tu ID de Cuenta" pattern="\d{8,}" required />
-            </div>
-            <button id="verify-btn">Verificar ID</button>
-        </div>
-        
-        <div id="game-content" class="hidden">
+        <div id="game-content">
             <div class="game-settings">
                 <label for="difficulty-select">Dificultad:</label>
                 <div class="custom-select-wrapper" id="difficulty-wrapper">
@@ -274,22 +265,18 @@
                 <img id="chicken-char" src="https://iili.io/FvIoXhg.webp" alt="chicken">
             </div>
             <div id="controls-panel">
-                 <div class="bet-amount">Apuesta: <span id="bet-amount-display">...</span> CLP</div>
-                 <div class="button-group">
-                     <button id="get-bet-btn">OBTENER APUESTA</button>
-                     <button id="get-signal-btn" disabled>OBTENER SEÑAL</button>
-                 </div>
+                <div class="bet-amount">Apuesta: <span id="bet-amount-display">...</span> CLP</div>
+                <div class="button-group">
+                    <button id="get-bet-btn">OBTENER APUESTA</button>
+                    <button id="get-signal-btn" disabled>OBTENER SEÑAL</button>
+                </div>
             </div>
         </div>
     </div>
 
 <script>
 // --- DOM ELEMENTS ---
-const idForm = document.getElementById("id-form");
 const gameContent = document.getElementById("game-content");
-const userIdInput = document.getElementById("user-id");
-const verifyBtn = document.getElementById("verify-btn");
-const loadingOverlay = document.getElementById("loading-overlay");
 const howToUseBtn = document.getElementById("how-to-use-btn");
 const modalOverlay = document.getElementById("modal-overlay");
 const closeModal = document.getElementById("close-modal");
@@ -314,18 +301,8 @@ let gameState = {
 };
 
 // --- CORE LOGIC ---
-verifyBtn.addEventListener("click", () => {
-    if (userIdInput.value.length >= 8 && /^\d+$/.test(userIdInput.value)) {
-        loadingOverlay.classList.add("active");
-        setTimeout(() => {
-            loadingOverlay.classList.remove("active");
-            idForm.remove(); 
-            gameContent.classList.remove("hidden");
-            resetGame();
-        }, 1500);
-    } else {
-        alert("El ID debe tener al menos 8 dígitos.");
-    }
+document.addEventListener("DOMContentLoaded", () => {
+    resetGame();
 });
 
 howToUseBtn.addEventListener("click", () => {
@@ -374,10 +351,10 @@ function createStepElement(index) {
 async function simulateClicks(count) {
     for (let i = 0; i < count; i++) {
         // The number of steps made cannot exceed the max steps
-        if (gameState.stepsMade >= gameState.maxSteps) break; 
+        if (gameState.stepsMade >= gameState.maxSteps) break;
         
         gameState.stepsMade++;
-        updateVisuals(); 
+        updateVisuals();
         await new Promise(resolve => setTimeout(resolve, 600));
     }
     
@@ -491,4 +468,3 @@ difficultySelect.addEventListener('change', resetGame);
 </script>
 </body>
 </html>
-
